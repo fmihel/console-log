@@ -7,22 +7,22 @@ namespace fmihel;
 class console
 {
     private static $params = [
-        'break' => "\n", // line break symbol
-        'breakFirst' => true, // true - before print first param was out break
-        'breakOnlyComposite' => true, // break only arg or one of args is composite object (array,object,...)
-        'printParamNum' => true,
-        'header' => '[file{object}:line] ', // format for header, file can be [file,short,name]
-        'short' => 3, // сount of dir for input when format header use short
-        'headerReplace' => ['from' => ['{}'], 'to' => ['']], // replace strings in header after assign format
-        'stringQuotes' => '"', // quotes for print string
-        'gap' => ' ', // margin between args in one line out string
-        'onGetExceptionMessage' => false, // callback as function ($e:Exception) :string
-        'table_field_len' => 10, // width in chars for out col in console::table
-        'debug_backtrace_level' => 3, // use debug_backtrace_level=4 for def header on call level up
-        'crop_string' => 100, // crop string for  console::short ( 0 - no crop)
+        'break'                 => "\n", // line break symbol
+        'breakFirst'            => true, // true - before print first param was out break
+        'breakOnlyComposite'    => true, // break only arg or one of args is composite object (array,object,...)
+        'printParamNum'         => true,
+        'header'                => '[file{object}:line] ',           // format for header, file can be [file,short,name]
+        'short'                 => 3,                                // сount of dir for input when format header use short
+        'headerReplace'         => ['from' => ['{}'], 'to' => ['']], // replace strings in header after assign format
+        'stringQuotes'          => '"',                              // quotes for print string
+        'gap'                   => ' ',                              // margin between args in one line out string
+        'onGetExceptionMessage' => false,                            // callback as function ($e:Exception) :string
+        'table_field_len'       => 10,                               // width in chars for out col in console::table
+        'debug_backtrace_level' => 3,                                // use debug_backtrace_level=4 for def header on call level up
+        'crop_string'           => 100,                              // crop string for  console::short ( 0 - no crop)
     ];
     private static $timers = []; // list of current timers
-    private static $vars = []; // [name->count] for logf
+    private static $vars   = []; // [name->count] for logf
 
     /** get or set console param
      * @return array of params
@@ -38,14 +38,14 @@ class console
     /** форматирование списка аргументов к выводу */
     private static function _formatArgs(...$args)
     {
-        $p = self::$params;
+        $p   = self::$params;
         $out = '';
         $num = 0;
 
         $composite = self::_isComposite($args);
 
         foreach ($args as $arg) {
-            $gap = ($out !== '' ? $p['gap'] : '');
+            $gap   = ($out !== '' ? $p['gap'] : '');
             $break = (($p['breakOnlyComposite'] && $composite) && ($out !== '' || $p['breakFirst']));
             $out .=
             ($break ? $p['break'] : $gap)
@@ -67,17 +67,17 @@ class console
         if (count($argsWidthCond) < 2) {
             error_log('logf must have two or more params (!!!');
             return;
-        };
+        }
 
-        $args = array_slice($argsWidthCond, 0, count($argsWidthCond) - 1);
+        $args            = array_slice($argsWidthCond, 0, count($argsWidthCond) - 1);
         $countOrCallback = $argsWidthCond[count($argsWidthCond) - 1];
 
         $trace = self::_trace();
-        $name = self::_getHeader($trace);
+        $name  = self::_getHeader($trace);
 
         if (is_int($countOrCallback)) {
 
-            if (!isset(self::$vars[$name])) {
+            if (! isset(self::$vars[$name])) {
                 self::$vars[$name] = $countOrCallback;
             }
 
@@ -91,7 +91,7 @@ class console
             if ($countOrCallback(...$args) !== true) {
                 return;
             }
-        };
+        }
 
         error_log($name . self::_formatArgs(...$args));
     }
@@ -99,9 +99,9 @@ class console
     public static function once(...$args)
     {
         $trace = self::_trace();
-        $name = self::_getHeader($trace);
+        $name  = self::_getHeader($trace);
 
-        if (!isset(self::$vars[$name])) {
+        if (! isset(self::$vars[$name])) {
             self::$vars[$name] = 1;
             error_log($name . self::_formatArgs(...$args));
         }
@@ -111,13 +111,13 @@ class console
     public static function if($condition, ...$args)
     {
         $trace = self::_trace();
-        $name = self::_getHeader($trace);
+        $name  = self::_getHeader($trace);
 
         if (is_callable($condition)) {
             if ($condition(...$args) !== true) {
                 return;
             }
-        } elseif (!$condition) {
+        } elseif (! $condition) {
             return;
         }
 
@@ -143,17 +143,17 @@ class console
 
         $trace = self::_trace();
 
-        $out = '';
-        $num = 0;
+        $out          = '';
+        $num          = 0;
         $is_exception = false;
-        $composite = self::_isComposite($args);
+        $composite    = self::_isComposite($args);
         if (count($args) === 1 && is_a($args[0], '\Exception')) {
             $is_exception = true;
-            $composite = false;
+            $composite    = false;
         }
 
         foreach ($args as $arg) {
-            $gap = ($out !== '' ? $p['gap'] : '');
+            $gap   = ($out !== '' ? $p['gap'] : '');
             $break = (($p['breakOnlyComposite'] && $composite) && ($out !== '' || $p['breakFirst']));
             $out .=
             ($break ? $p['break'] : $gap)
@@ -202,19 +202,19 @@ class console
         $out = [];
         foreach ($args as $arg) {
             $typeArg = self::gettype($arg);
-            $to = [];
+            $to      = [];
             if ($typeArg === 'array') {
 
                 for ($i = 0; $i < count($arg); $i++) {
                     $to[] = self::short_format($arg[$i]);
-                };
+                }
                 $arg = $to;
 
             } elseif ($typeArg === 'assoc') {
 
                 foreach ($arg as $key => $val) {
                     $to[$key] = self::short_format($val);
-                };
+                }
                 $arg = $to;
 
             } elseif ($typeArg === 'string') {
@@ -235,15 +235,15 @@ class console
 
         $msg = ($p['onGetExceptionMessage'] ? $p['onGetExceptionMessage']($e) : $e->getMessage());
 
-        $msg = $p['stringQuotes'] . $msg . $p['stringQuotes'];
+        $msg    = $p['stringQuotes'] . $msg . $p['stringQuotes'];
         $traces = $e->getTrace();
-        $count = count($traces);
+        $count  = count($traces);
         //--------------------------------------------------------------
         $object = ['file' => $e->getFile(), 'line' => $e->getLine()];
         if ($count > 0) {
-            $first = $traces[0];
-            $object['class'] = isset($first['class']) ? $first['class'] : '';
-            $object['type'] = isset($first['type']) ? $first['type'] : '';
+            $first              = $traces[0];
+            $object['class']    = isset($first['class']) ? $first['class'] : '';
+            $object['type']     = isset($first['type']) ? $first['type'] : '';
             $object['function'] = isset($first['function']) ? $first['function'] . '()' : '';
         }
         //--------------------------------------------------------------
@@ -253,12 +253,12 @@ class console
 
             if ($i < $count - 1) {
                 $traces[$i]['function'] = isset($traces[$i + 1]['function']) ? $traces[$i + 1]['function'] : '';
-                $traces[$i]['class'] = isset($traces[$i + 1]['class']) ? $traces[$i + 1]['class'] : '';
-                $traces[$i]['type'] = isset($traces[$i + 1]['type']) ? $traces[$i + 1]['type'] : '';
+                $traces[$i]['class']    = isset($traces[$i + 1]['class']) ? $traces[$i + 1]['class'] : '';
+                $traces[$i]['type']     = isset($traces[$i + 1]['type']) ? $traces[$i + 1]['type'] : '';
             } else {
                 $traces[$i]['function'] = '';
-                $traces[$i]['class'] = '';
-                $traces[$i]['type'] = '';
+                $traces[$i]['class']    = '';
+                $traces[$i]['type']     = '';
 
             }
         }
@@ -295,7 +295,7 @@ class console
 
             if ($len >= $format) {
                 $count = min($len, $format);
-                $out = '';
+                $out   = '';
                 for ($i = $len - 1; $i > $len - $count; $i--) {
                     $out = $dirs[$i] . ($out !== '' ? '\\' : '') . $out;
                 }
@@ -319,16 +319,16 @@ class console
     private static function _trace()
     {
 
-        $p = self::$params;
+        $p     = self::$params;
         $trace = debug_backtrace(DEBUG_BACKTRACE_IGNORE_ARGS, $p['debug_backtrace_level']);
-        $len = count($trace);
-        $out = [
-            'line' => false,
-            'func' => false,
-            'type' => false,
-            'file' => false,
+        $len   = count($trace);
+        $out   = [
+            'line'  => false,
+            'func'  => false,
+            'type'  => false,
+            'file'  => false,
             'class' => false,
-            'fmt' => 0,
+            'fmt'   => 0,
         ];
 
         if ($len === 2) {
@@ -337,25 +337,25 @@ class console
             $out['line'] = isset($trace[1]['line']) ? $trace[1]['line'] : false;
             $out['file'] = isset($trace[1]['file']) ? $trace[1]['file'] : false;
 
-        };
+        }
 
         if ($len === 3) {
             $out['fmt'] = 2;
 
-            $out['line'] = isset($trace[1]['line']) ? $trace[1]['line'] : false;
-            $out['file'] = isset($trace[1]['file']) ? $trace[1]['file'] : false;
-            $out['func'] = isset($trace[2]['function']) ? $trace[2]['function'] : false;
-            $out['type'] = isset($trace[2]['type']) ? $trace[2]['type'] : false;
+            $out['line']  = isset($trace[1]['line']) ? $trace[1]['line'] : false;
+            $out['file']  = isset($trace[1]['file']) ? $trace[1]['file'] : false;
+            $out['func']  = isset($trace[2]['function']) ? $trace[2]['function'] : false;
+            $out['type']  = isset($trace[2]['type']) ? $trace[2]['type'] : false;
             $out['class'] = isset($trace[2]['class']) ? $trace[2]['class'] : false;
         }
 
         if ($len === 4) {
             $out['fmt'] = 2;
 
-            $out['line'] = isset($trace[2]['line']) ? $trace[2]['line'] : false;
-            $out['file'] = isset($trace[2]['file']) ? $trace[2]['file'] : false;
-            $out['func'] = isset($trace[3]['function']) ? $trace[3]['function'] : false;
-            $out['type'] = isset($trace[3]['type']) ? $trace[3]['type'] : false;
+            $out['line']  = isset($trace[2]['line']) ? $trace[2]['line'] : false;
+            $out['file']  = isset($trace[2]['file']) ? $trace[2]['file'] : false;
+            $out['func']  = isset($trace[3]['function']) ? $trace[3]['function'] : false;
+            $out['type']  = isset($trace[3]['type']) ? $trace[3]['type'] : false;
             $out['class'] = isset($trace[3]['class']) ? $trace[3]['class'] : false;
         }
 
@@ -366,24 +366,24 @@ class console
      */
     private static function _getHeader($trace): string
     {
-        $p = self::$params;
+        $p     = self::$params;
         $trace = array_merge([
-            'file' => false,
-            'line' => false,
-            'class' => false,
-            'func' => false,
+            'file'     => false,
+            'line'     => false,
+            'class'    => false,
+            'func'     => false,
             'function' => false,
-            'type' => false,
+            'type'     => false,
         ], $trace);
 
-        if (!$trace['func'] && $trace['function']) {
+        if (! $trace['func'] && $trace['function']) {
             $trace['func'] = $trace['function'];
         }
 
-        $file = $trace['file'] ? self::_formatFileName($trace['file'], 'file') : '';
-        $name = $trace['file'] ? self::_formatFileName($trace['file'], 'name') : '';
+        $file  = $trace['file'] ? self::_formatFileName($trace['file'], 'file') : '';
+        $name  = $trace['file'] ? self::_formatFileName($trace['file'], 'name') : '';
         $short = $trace['file'] ? self::_formatFileName($trace['file'], 'short') : '';
-        $line = $trace['line'] ? $trace['line'] : '';
+        $line  = $trace['line'] ? $trace['line'] : '';
 
         $object = '';
         if ($trace['class'] || $trace['func']) {
@@ -438,7 +438,7 @@ class console
             return 'NULL';
         }
 
-        if ($type === 'object' && is_a($arg, '\Exception') && !$c['exceptionAsObject']) {
+        if ($type === 'object' && is_a($arg, '\Exception') && ! $c['exceptionAsObject']) {
 
             $msg = $arg->getMessage();
             return 'Exception(code:' . $arg->getCode() . ',line:' . $arg->getLine() . ') : ' . $p['stringQuotes'] . $msg . $p['stringQuotes'];
@@ -457,7 +457,7 @@ class console
             if (array_search($type, ['string', 'integer', 'boolean', 'double', 'NULL']) === false) {
                 return true;
             }
-        };
+        }
         return false;
     }
     /** отрисовывает разделительную линию */
@@ -473,8 +473,8 @@ class console
         if ($type === 'array') {
             if (count(array_filter(array_keys($value), 'is_string')) > 0) {
                 $type = 'assoc';
-            };
-        };
+            }
+        }
 
         return $type;
     }
@@ -487,37 +487,37 @@ class console
 
         $storyParams = array_merge(self::$params);
 
-        $params = array_merge(self::$params, ['table_name' => 'table', 'select_row' => false], $params);
+        $params       = array_merge(self::$params, ['table_name' => 'table', 'select_row' => false], $params);
         self::$params = $params;
 
-        $field_len = $params['table_field_len'];
+        $field_len  = $params['table_field_len'];
         $select_row = $params['select_row'];
-        $sep = '|';
-        $sep_len = 1;
-        $num_len = 5;
+        $sep        = '|';
+        $sep_len    = 1;
+        $num_len    = 5;
 
-        $trace = self::_trace();
-        $count = count($rows);
+        $trace  = self::_trace();
+        $count  = count($rows);
         $header = self::_getHeader($trace) . $params['table_name'] . '/count=' . $count;
-        $width = mb_strlen($header);
+        $width  = mb_strlen($header);
         self::line('-', $width);
         error_log($header);
 
         if ($count > 0) {
             if (self::gettype($rows[0]) === 'assoc') {
-                $keys = array_keys($rows[0]);
+                $keys  = array_keys($rows[0]);
                 $width = $field_len * (count($keys)) + $num_len + ($select_row !== false ? 2 : 0);
 
                 self::line('-', $width);
                 $i = 0;
 
-                $select_left = '';
+                $select_left  = '';
                 $select_right = '';
 
                 foreach ($rows as $row) {
 
                     if ($select_row !== false) {
-                        $select_left = ($i === $select_row ? '> ' : '  ');
+                        $select_left  = ($i === $select_row ? '> ' : '  ');
                         $select_right = ($i === $select_row ? '<' : '');
                     }
 
@@ -585,7 +585,7 @@ class console
     }
     public static function timeEnd(string $label)
     {
-        if (!isset(self::$timers[$label])) {
+        if (! isset(self::$timers[$label])) {
             $trace = self::_trace();
             error_log(self::_getHeader($trace) . "error timer [$label] is not defined! ");
         } else {
@@ -598,12 +598,12 @@ class console
     }
     public static function timeLog(string $label)
     {
-        if (!isset(self::$timers[$label])) {
+        if (! isset(self::$timers[$label])) {
             $trace = self::_trace();
             error_log(self::_getHeader($trace) . "warn  timer [$label] is not defined! ");
         } else {
             $current = microtime(true) - self::$timers[$label];
-            $trace = self::_trace();
+            $trace   = self::_trace();
             error_log(self::_getHeader($trace) . "now   timer [$label] is " . round($current, 4) . '[sec]');
         }
 
@@ -612,7 +612,7 @@ class console
     private static function crop(string $str)
     {
         $crop = self::$params['crop_string'];
-        $len = strlen($str);
+        $len  = strlen($str);
         if ($crop > 0 && $len > $crop) {
             return substr($str, 0, $crop) . '..';
         }
