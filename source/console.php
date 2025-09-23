@@ -7,9 +7,9 @@ namespace fmihel;
 class console
 {
     private static $params = [
-        'break'                 => "\n", // line break symbol
-        'breakFirst'            => true, // true - before print first param was out break
-        'breakOnlyComposite'    => true, // break only arg or one of args is composite object (array,object,...)
+        'break'                 => "\n",  // line break symbol
+        'breakFirst'            => false, // true - before print first param was out break
+        'breakOnlyComposite'    => true,  // break only arg or one of args is composite object (array,object,...)
         'printParamNum'         => true,
         'header'                => '[file{object}:line] ',           // format for header, file can be [file,short,name]
         'short'                 => 3,                                // сount of dir for input when format header use short
@@ -45,10 +45,11 @@ class console
         $composite = self::_isComposite($args);
 
         foreach ($args as $arg) {
-            $gap   = ($out !== '' ? $p['gap'] : '');
-            $break = (($p['breakOnlyComposite'] && $composite) && ($out !== '' || $p['breakFirst']));
+            $gap = ($out !== '' ? $p['gap'] : '');
+            //$break = (($p['breakOnlyComposite'] && $composite) && ($out !== '' || $p['breakFirst']));
+            $break = ($composite || ! $p['breakOnlyComposite']);
             $out .=
-            ($break ? $p['break'] : $gap)
+            (($break || ($p['breakFirst'] && $out == '')) ? $p['break'] : $gap)
             . (($p['printParamNum'] && $break) ? '#' . ($num++) . ': ' : '')
             . self::_argToStr($arg);
         }
@@ -154,9 +155,9 @@ class console
 
         foreach ($args as $arg) {
             $gap   = ($out !== '' ? $p['gap'] : '');
-            $break = (($p['breakOnlyComposite'] && $composite) && ($out !== '' || $p['breakFirst']));
+            $break = ($composite || ! $p['breakOnlyComposite']);
             $out .=
-            ($break ? $p['break'] : $gap)
+            (($break || ($p['breakFirst'] && $out == '')) ? $p['break'] : $gap)
             . (($p['printParamNum'] && $break) ? '#' . ($num++) . ': ' : '')
             . self::_argToStr($arg, ['exceptionAsObject' => false]);
         }
